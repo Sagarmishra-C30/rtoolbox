@@ -1,8 +1,8 @@
 [package]
 name = "rtoolbox"
-version = "0.0.3"
+version = "0.0.4"
 description = "Utility functions for other crates, no backwards compatibility guarantees."
-repository = "https://github.com/conradkleinespel/duck"
+repository = "https://github.com/conradkleinespel/rtoolbox"
 authors = ["Conrad Kleinespel <conradk@conradk.com>"]
 license = "Apache-2.0"
 edition = "2018"
