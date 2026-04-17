@@ -11,7 +11,7 @@ mod wasm {
     }
 }
 
-#[cfg(target_family = "unix")]
+#[cfg(all(target_family = "unix", not(target_family = "wasm")))]
 mod unix {
     use std::io::Write;
 
@@ -82,7 +82,7 @@ pub fn print_writer(stream: &mut impl Write, prompt: impl ToString) -> std::io::
 }
 
 use std::io::Write;
-#[cfg(target_family = "unix")]
+#[cfg(all(target_family = "unix", not(target_family = "wasm")))]
 pub use unix::print_tty;
 #[cfg(target_family = "wasm")]
 pub use wasm::print_tty;

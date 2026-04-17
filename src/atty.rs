@@ -26,7 +26,7 @@ pub enum Stream {
 }
 
 /// returns true if this is a tty
-#[cfg(target_family = "unix")]
+#[cfg(all(target_family = "unix", not(target_family = "wasm")))]
 pub fn is(stream: Stream) -> bool {
     let fd = match stream {
         Stream::Stdout => libc::STDOUT_FILENO,
