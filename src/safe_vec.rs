@@ -11,7 +11,7 @@ pub struct SafeVec {
 
 impl SafeVec {
     pub fn new(inner: Vec<u8>) -> SafeVec {
-        SafeVec { inner: inner }
+        SafeVec { inner }
     }
 
     pub fn inner_mut(&mut self) -> &mut Vec<u8> {

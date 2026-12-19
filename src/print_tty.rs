@@ -19,7 +19,7 @@ mod unix {
     pub fn print_tty(prompt: impl ToString) -> std::io::Result<()> {
         let mut stream = std::fs::OpenOptions::new().write(true).open("/dev/tty")?;
         stream
-            .write_all(prompt.to_string().as_str().as_bytes())
+            .write_all(prompt.to_string().as_bytes())
             .and_then(|_| stream.flush())
     }
 }
@@ -65,7 +65,7 @@ mod windows {
             SetConsoleOutputCP(65001); // 65001 is UTF-8
         };
         let result = stream
-            .write_all(prompt.to_string().as_str().as_bytes())
+            .write_all(prompt.to_string().as_bytes())
             .and_then(|_| stream.flush());
         unsafe {
             SetConsoleOutputCP(previous_console_output_cp);
@@ -77,7 +77,7 @@ mod windows {
 /// Prints a message to a writer
 pub fn print_writer(stream: &mut impl Write, prompt: impl ToString) -> std::io::Result<()> {
     stream
-        .write_all(prompt.to_string().as_str().as_bytes())
+        .write_all(prompt.to_string().as_bytes())
         .and_then(|_| stream.flush())
 }
 

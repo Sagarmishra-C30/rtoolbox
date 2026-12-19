@@ -1,4 +1,3 @@
-use std::convert::Into;
 use std::ops::{Deref, DerefMut, Drop};
 use std::{ptr, sync::atomic};
 
@@ -20,7 +19,7 @@ impl SafeString {
     }
 
     pub fn into_inner(mut self) -> String {
-        std::mem::replace(&mut self.inner, String::new())
+        std::mem::take(&mut self.inner)
     }
 }
 
@@ -51,14 +50,20 @@ impl DerefMut for SafeString {
     }
 }
 
-impl Into<SafeString> for String {
-    fn into(self) -> SafeString {
-        SafeString::from_string(self)
+impl From<String> for SafeString {
+    fn from(value: String) -> SafeString {
+        SafeString::from_string(value)
     }
 }
 
-impl<'a> Into<SafeString> for &'a str {
-    fn into(self) -> SafeString {
-        self.to_string().into()
+impl From<&str> for SafeString {
+    fn from(value: &str) -> SafeString {
+        value.to_string().into()
+    }
+}
+
+impl Default for SafeString {
+    fn default() -> Self {
+        Self::new()
     }
 }
