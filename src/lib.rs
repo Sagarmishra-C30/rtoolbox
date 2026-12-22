@@ -1,4 +1,5 @@
 pub mod atty;
+pub mod env;
 pub mod fix_line_issues;
 pub mod print_tty;
 pub mod safe_string;
