@@ -1,3 +1,4 @@
+use std::mem::MaybeUninit;
 use std::ops::{Deref, DerefMut, Drop};
 use std::{ptr, sync::atomic};
 
@@ -19,17 +20,23 @@ impl SafeString {
     }
 
     pub fn into_inner(mut self) -> String {
+        self.wipe_unused();
         std::mem::take(&mut self.inner)
+    }
+
+    /// Zeroes the buffer after the string, where removed characters remain.
+    fn wipe_unused(&mut self) {
+        // SAFETY: Only the bytes after the string change, so it stays valid UTF-8.
+        for byte in unsafe { self.inner.as_mut_vec() }.spare_capacity_mut() {
+            unsafe { ptr::write_volatile(byte, MaybeUninit::new(0)) };
+        }
     }
 }
 
 impl Drop for SafeString {
     fn drop(&mut self) {
-        let default = u8::default();
-
-        for c in unsafe { self.inner.as_bytes_mut() } {
-            unsafe { ptr::write_volatile(c, default) };
-        }
+        self.inner.clear();
+        self.wipe_unused();
 
         atomic::fence(atomic::Ordering::SeqCst);
         atomic::compiler_fence(atomic::Ordering::SeqCst);
