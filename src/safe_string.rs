@@ -24,6 +24,18 @@ impl SafeString {
         std::mem::take(&mut self.inner)
     }
 
+    /// Like [`String::push`], but wipes the buffer it outgrows. Other methods that grow the
+    /// string, such as `push_str`, do not.
+    pub fn push(&mut self, c: char) {
+        if self.inner.len() + c.len_utf8() > self.inner.capacity() {
+            let mut grown = String::with_capacity((self.inner.capacity() * 2).max(8));
+            grown.push_str(&self.inner);
+            // Drops the old string, which wipes it.
+            *self = SafeString::from_string(grown);
+        }
+        self.inner.push(c);
+    }
+
     /// Zeroes the buffer after the string, where removed characters remain.
     fn wipe_unused(&mut self) {
         // SAFETY: Only the bytes after the string change, so it stays valid UTF-8.
